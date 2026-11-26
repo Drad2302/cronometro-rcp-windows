@@ -30,8 +30,8 @@ jobs:
       - name: Gerar executável Windows
         run: gradle packageDistributionForCurrentOS
 
-      - name: Mostrar arquivos gerados
-        run: Get-ChildItem -Recurse build/compose/binaries | Select-Object FullName
+      -       - name: Procurar executável
+        run: Get-ChildItem -Recurse build | Where-Object { $_.Extension -eq ".exe" } | Select-Object FullName
 
       - name: Publicar executável
         uses: actions/upload-artifact@v4
