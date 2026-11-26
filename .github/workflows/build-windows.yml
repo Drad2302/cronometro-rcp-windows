@@ -1,0 +1,32 @@
+name: Gerar programa Windows
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Gerar executável Windows
+        run: ./gradlew packageDistributionForCurrentOS
+
+      - name: Publicar executável
+        uses: actions/upload-artifact@v4
+        with:
+          name: cronometro-rcp-windows
+          path: build/compose/binaries/main/**/*
