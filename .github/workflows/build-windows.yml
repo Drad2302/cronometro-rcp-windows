@@ -29,7 +29,7 @@ jobs:
         run: gradle tasks --all | Select-String -Pattern "package|Distribution|jpackage"
 
       - name: Gerar executável Windows
-        run: gradle clean packageDistributionForCurrentOS --no-daemon --stacktrace
+        run: gradle clean packageDistributionForCurrentOS --rerun-tasks --no-daemon --stacktrace --info
 
       - name: Mostrar pasta build
         run: Get-ChildItem -Recurse build -Force | Select-Object FullName
