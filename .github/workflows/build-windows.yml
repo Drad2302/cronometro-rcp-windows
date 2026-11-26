@@ -25,18 +25,23 @@ jobs:
         with:
           gradle-version: 8.10.2
 
+      - name: Mostrar tarefas de empacotamento
+        run: gradle tasks --all | Select-String -Pattern "package|Distribution|jpackage"
+
       - name: Gerar executável Windows
-        run: gradle packageDistributionForCurrentOS --no-daemon
+        run: gradle clean packageDistributionForCurrentOS --no-daemon --stacktrace
 
-      - name: Mostrar arquivos do build
-        run: Get-ChildItem -Recurse build | Select-Object FullName
+      - name: Mostrar pasta build
+        run: Get-ChildItem -Recurse build -Force | Select-Object FullName
 
-      - name: Procurar executável
-        run: Get-ChildItem -Recurse build -Filter *.exe | Select-Object FullName
+      - name: Procurar instaladores
+        run: Get-ChildItem -Recurse -Include *.exe,*.msi | Select-Object FullName
 
-      - name: Publicar executável
+      - name: Publicar instalador
         uses: actions/upload-artifact@v4
         with:
           name: cronometro-rcp-windows
-          path: build/**/*.exe
+          path: |
+            build/**/*.exe
+            build/**/*.msi
           if-no-files-found: warn
