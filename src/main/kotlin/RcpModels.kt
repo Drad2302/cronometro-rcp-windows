@@ -20,6 +20,25 @@ enum class CompressionPattern(
     CONTINUOUS("Compressões contínuas", 0, 0, true)
 }
 
+enum class RcpEventType(val label: String) {
+    CHOQUE("Choque"),
+    ADRENALINA("Adrenalina"),
+    AMIODARONA("Amiodarona"),
+    OUTRO_ANTIARRITMICO("Outro antiarrítmico"),
+    VERIFICAR_RITMO("Verificar ritmo"),
+    TROCAR_COMPRESSOR("Trocar compressor"),
+    INTUBACAO("Intubação"),
+    ACESSO("Acesso"),
+    PERSONALIZADO("Personalizado")
+}
+
+data class RcpEvent(
+    val type: RcpEventType,
+    val customTitle: String?,
+    val elapsedSeconds: Int,
+    val cycle: Int
+)
+
 data class ReminderConfig(
     val title: String,
     val intervalSeconds: Int,
@@ -42,9 +61,7 @@ data class RcpState(
     val cycleRemainingSeconds: Int = 120,
     val totalSeconds: Int = 0,
     val phase: String = "Pronto",
-    val lastAdrenalinaSecond: Int? = null,
-    val lastRitmoSecond: Int? = null,
-    val lastTrocaSecond: Int? = null
+    val events: List<RcpEvent> = emptyList()
 )
 
 object RcpDefaults {
@@ -115,6 +132,20 @@ class RcpTimer {
 
     fun stop() {
         _state.value = RcpState(mode = _state.value.mode)
+    }
+
+    fun registerEvent(type: RcpEventType, customTitle: String? = null) {
+        val current = _state.value
+        val event = RcpEvent(
+            type = type,
+            customTitle = customTitle,
+            elapsedSeconds = current.totalSeconds,
+            cycle = current.cycle
+        )
+
+        _state.value = current.copy(
+            events = listOf(event) + current.events
+        )
     }
 
     fun tick() {
